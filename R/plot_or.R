@@ -306,8 +306,14 @@ check_or <- function(
   confint_fast_estimate = FALSE,
   details = TRUE
 ) {
+  if (!is.logical(details) || length(details) != 1 || is.na(details)) {
+    cli::cli_abort("{.var details} must be a single logical value.")
+  }
+
   # set heading
-  cli::cli_h1("Assumption checks")
+  if (details) {
+    cli::cli_h1("Assumption checks")
+  }
 
   # get a summary of test results
   # NB, detailed feedback is handled by each of the test functions
@@ -401,68 +407,70 @@ check_or <- function(
   }
 
   # summary text
-  cli::cli_par()
-  cli::cli_end()
-  cli::cli_par()
-  cli::cli_text(
-    "Your model was checked for logistic regression assumptions in the following areas:"
-  )
-  cli::cli_end()
-  cli::cli_par()
-  cli::cli_text("{.emph Binary outcome:}")
-  cli::cli_text(
-    "The outcome variable was checked for containing precisely two levels."
-  )
-  cli::cli_end()
-  cli::cli_par()
-  cli::cli_text("{.emph Multicollinearity:}")
-  cli::cli_text(
-    "The {.fn vif} function from the {.pkg car} package was used to check for highly correlated predictor variables."
-  )
-  cli::cli_end()
-  cli::cli_par()
-  cli::cli_text("{.emph Separation:}")
-  if (confint_fast_estimate) {
+  if (details) {
+    cli::cli_par()
+    cli::cli_end()
+    cli::cli_par()
     cli::cli_text(
-      "Numeric predictors were checked for overlapping ranges across both outcomes and categorical predictors were checked for each level appearing at least once in both outcomes."
+      "Your model was checked for logistic regression assumptions in the following areas:"
     )
-  } else {
+    cli::cli_end()
+    cli::cli_par()
+    cli::cli_text("{.emph Binary outcome:}")
     cli::cli_text(
-      "The {.fn detectseparation} function from the {.pkg detectseparation} package was used to check for complete or quasi-complete separation in the data."
+      "The outcome variable was checked for containing precisely two levels."
     )
-  }
-  cli::cli_end()
-  cli::cli_par()
-  cli::cli_text("{.emph Sample size:}")
-  cli::cli_text(
-    "A rule of thumb was applied, requiring at least 10 events per predictor variable and at least 10 events per level of categorical variables to ensure sufficient data for reliable estimates."
-  )
-  cli::cli_end()
-  cli::cli_par()
-  cli::cli_text("{.emph Linearity:}")
-  cli::cli_text(
-    "A likelihood ratio test was conducted to assess improvements in model fit compared to a model using Box-Tidwell power transformations on continuous predictors. Any observed improvement likely indicates non-linear relationships between the continuous predictors and the log-odds of the outcome."
-  )
-  cli::cli_end()
+    cli::cli_end()
+    cli::cli_par()
+    cli::cli_text("{.emph Multicollinearity:}")
+    cli::cli_text(
+      "The {.fn vif} function from the {.pkg car} package was used to check for highly correlated predictor variables."
+    )
+    cli::cli_end()
+    cli::cli_par()
+    cli::cli_text("{.emph Separation:}")
+    if (confint_fast_estimate) {
+      cli::cli_text(
+        "Numeric predictors were checked for overlapping ranges across both outcomes and categorical predictors were checked for each level appearing at least once in both outcomes."
+      )
+    } else {
+      cli::cli_text(
+        "The {.fn detectseparation} function from the {.pkg detectseparation} package was used to check for complete or quasi-complete separation in the data."
+      )
+    }
+    cli::cli_end()
+    cli::cli_par()
+    cli::cli_text("{.emph Sample size:}")
+    cli::cli_text(
+      "A rule of thumb was applied, requiring at least 10 events per predictor variable and at least 10 events per level of categorical variables to ensure sufficient data for reliable estimates."
+    )
+    cli::cli_end()
+    cli::cli_par()
+    cli::cli_text("{.emph Linearity:}")
+    cli::cli_text(
+      "A likelihood ratio test was conducted to assess improvements in model fit compared to a model using Box-Tidwell power transformations on continuous predictors. Any observed improvement likely indicates non-linear relationships between the continuous predictors and the log-odds of the outcome."
+    )
+    cli::cli_end()
 
-  cli::cli_par()
-  cli::cli_text("{.emph Influential observations:}")
-  cli::cli_text(
-    "A test to identify observations that could disproportionately influence model statistics was applied. The test simultaneously examined three metrics: Cook's distance (measuring overall observation impact), leverage (quantifying an observation's distance from the data centre), and standardised residuals (indicating how unusual an observation is relative to the model). To minimise false positive, an observation was flagged only if it met at least two of these diagnostic criteria."
-  )
-  cli::cli_end()
+    cli::cli_par()
+    cli::cli_text("{.emph Influential observations:}")
+    cli::cli_text(
+      "A test to identify observations that could disproportionately influence model statistics was applied. The test simultaneously examined three metrics: Cook's distance (measuring overall observation impact), leverage (quantifying an observation's distance from the data centre), and standardised residuals (indicating how unusual an observation is relative to the model). To minimise false positive, an observation was flagged only if it met at least two of these diagnostic criteria."
+    )
+    cli::cli_end()
 
-  cli::cli_par()
-  if (all(unlist(test_results))) {
-    cli::cli_alert_success(
-      "These tests found no issues with your model.",
-      wrap = TRUE
-    )
-  } else {
-    cli::cli_alert_warning(
-      "These tests indicate there are issues (reported above) that you may wish to explore further before reporting your findings.",
-      wrap = TRUE
-    )
+    cli::cli_par()
+    if (all(unlist(test_results))) {
+      cli::cli_alert_success(
+        "These tests found no issues with your model.",
+        wrap = TRUE
+      )
+    } else {
+      cli::cli_alert_warning(
+        "These tests indicate there are issues (reported above) that you may wish to explore further before reporting your findings.",
+        wrap = TRUE
+      )
+    }
   }
 }
 
