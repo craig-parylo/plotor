@@ -137,3 +137,70 @@ testthat::test_that("`assumption_no_extreme_values()` works as expected", {
   testthat::expect_no_warning(lr <- get_lr_influential())
   testthat::expect_warning(plotor:::assumption_no_extreme_values(glm = lr))
 })
+
+## check_or() ----
+testthat::test_that("`check_or()` respects the `details` argument", {
+  lr_pass <- get_lr_titanic()
+  lr_fail <- get_lr_infert()
+
+  msgs_pass_true <- paste(
+    testthat::capture_messages(plotor::check_or(lr_pass, details = TRUE)),
+    collapse = ""
+  )
+  msgs_pass_false <- paste(
+    testthat::capture_messages(plotor::check_or(lr_pass, details = FALSE)),
+    collapse = ""
+  )
+
+  testthat::expect_match(msgs_pass_true, "Assumption checks")
+  testthat::expect_match(msgs_pass_true, "Summary")
+  testthat::expect_match(
+    msgs_pass_true,
+    "Your model was checked for logistic regression assumptions"
+  )
+  testthat::expect_match(
+    msgs_pass_true,
+    "These tests found no issues with your model"
+  )
+
+  testthat::expect_match(msgs_pass_false, "Summary")
+  testthat::expect_match(msgs_pass_false, "The outcome variable is binary")
+  testthat::expect_match(
+    msgs_pass_false,
+    "No observations unduly influence model estimates"
+  )
+  testthat::expect_false(grepl("Assumption checks", msgs_pass_false, fixed = TRUE))
+  testthat::expect_false(
+    grepl(
+      "Your model was checked for logistic regression assumptions",
+      msgs_pass_false,
+      fixed = TRUE
+    )
+  )
+  testthat::expect_false(
+    grepl("These tests found no issues", msgs_pass_false, fixed = TRUE)
+  )
+
+  msgs_fail_false <- paste(
+    testthat::capture_messages(plotor::check_or(lr_fail, details = FALSE)),
+    collapse = ""
+  )
+  testthat::expect_match(msgs_fail_false, "Summary")
+  testthat::expect_match(
+    msgs_fail_false,
+    "Predictor variables may be correlated"
+  )
+  testthat::expect_match(
+    msgs_fail_false,
+    "The sample size may not be large enough"
+  )
+  testthat::expect_false(grepl("Assumption checks", msgs_fail_false, fixed = TRUE))
+  testthat::expect_false(
+    grepl("These tests indicate there are issues", msgs_fail_false, fixed = TRUE)
+  )
+
+  purrr::walk(
+    .x = list("FALSE", NA, NULL, c(TRUE, FALSE)),
+    .f = \(.x) testthat::expect_error(plotor::check_or(lr_pass, details = .x))
+  )
+})
